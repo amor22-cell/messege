@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A letter that blooms</title>
 <meta name="claude:search" content="An animated love letter. Enter the password to open an envelope made of the words I love you in many languages, read the typed note, then watch the words regroup into a rose. A romantic digital greeting card.">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:#050308}
@@ -90,7 +90,7 @@ for(const[x,y,rot]of[[208,485,3.5],[211,440,-.55]])for(const side of[-1,0,1])for
 P.sort((a,b)=>a.y-b.y);R.sort((a,b)=>a.y-b.y);
 P.forEach((p,i)=>{p.t=R[Math.floor(i*R.length/P.length)];p.d=Math.hypot(p.x-200,p.y-380)/150+Math.random()*.3});
 
-function word(p,t,T){
+function word(p,t,T,alpha){
   const open=smooth(t-.7),e=smooth((t-8.4-p.d)/3),arc=Math.sin(e*Math.PI),flip=p.flap?1-2*open:1;
   let x=p.x,y=p.flap?280+(p.y-280)*flip:p.y;
   y+=Math.sin(T*1.3)*4*(1-e);
@@ -100,21 +100,23 @@ function word(p,t,T){
   y=300+(dx*Math.sin(th)+dy*Math.cos(th))*k+Math.sin(T*1.2+p.t.y*.03)*1.5*e;
   g.save();g.translate(x,y);g.rotate(p.ea*flip*(1-e)+p.t.a*e+arc*1.5);g.scale(1+.2*e,1+.2*e);
   const shine=.78+.22*Math.sin(T*2-(p.x+p.y)*.025);
-  for(const[col,a]of[[p.col,(1-e)*shine],[p.t.col,e]])if(a){const q=sprite(p.s,col);g.globalAlpha=a;g.drawImage(q.o,-q.w/2,-5,q.w,10)}
+  for(const[col,a]of[[p.col,(1-e)*shine],[p.t.col,e]])if(a){const q=sprite(p.s,col);g.globalAlpha=a*alpha;g.drawImage(q.o,-q.w/2,-5,q.w,10)}
   g.restore();
 }
 function text(s,x,y,size,color){g.font=`600 ${size}px Caveat,cursive`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y,230)}
+function letterText(s,x,y,size,color){g.font=`600 ${size}px "Cormorant Garamond",Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y,230)}
 function scene(t,T){
   const rise=smooth((t-1.7)/1.3),a=1-smooth((t-7.6)/1.2),gap=LINES.length>3?30:36;
+  const envelopeAlpha=t<3.8?1-smooth((t-2.2)/1.2):t<8?0:smooth((t-8)/.9);
+  P.forEach(p=>word(p,t,T,envelopeAlpha));
   if(t>1.7&&a){
     g.save();g.beginPath();[[0,0],[400,0],[400,280],[360,280],[200,385],[40,280],[0,280]].forEach(q=>g.lineTo(q[0],q[1]));g.clip();
     const y=305-175*rise;g.globalAlpha=a;g.fillStyle='#fbf3e4';g.fillRect(75,y,250,165);
     g.strokeStyle='#d9b8a8';g.strokeRect(82,y+7,236,151);
     let left=Math.floor(Math.max(0,t-2.9)*20);
-    LINES.forEach((l,i)=>{if(left>0)text(Array.from(l).slice(0,left).join(''),200,y+40+i*gap,25,i===LINES.length-1?'#a3123a':'#3a2a3f');left-=Array.from(l).length});
+    LINES.forEach((l,i)=>{if(left>0)letterText(Array.from(l).slice(0,left).join(''),200,y+40+i*gap,25,i===LINES.length-1?'#a3123a':'#3a2a3f');left-=Array.from(l).length});
     g.restore();
   }
-  P.forEach(p=>word(p,t,T));
   const b=smooth(t/.9);
   if(b<1)for(const side of[-1,1]){
     g.save();g.globalAlpha=1-b;g.translate(200+side*b*60,385+b*b*80+Math.sin(T*1.3)*4);g.rotate(side*b);
@@ -155,11 +157,14 @@ function frame(now){
   }
   scene(t,T);
   if(start===null){g.globalAlpha=1;text('A letter for you',200,200,44,'#f6e9ee')}
-  g.globalAlpha=smooth((t-12)/1.5);LINES.forEach((l,i)=>text(l,200,55+i*34,30,'#f6e9ee'));g.globalAlpha=1;
+  g.globalAlpha=smooth((t-12)/1.5);LINES.forEach((l,i)=>letterText(l,200,55+i*34,25,'#f6e9ee'));g.globalAlpha=1;
   if(t>13.5&&again.hidden)again.hidden=false;
   requestAnimationFrame(frame);
 }
-document.fonts&&document.fonts.load('600 30px Caveat').catch(()=>{});
+document.fonts&&Promise.all([
+  document.fonts.load('600 30px Caveat'),
+  document.fonts.load('600 25px "Cormorant Garamond"')
+]).catch(()=>{});
 requestAnimationFrame(frame);
 </script>
 </body>
