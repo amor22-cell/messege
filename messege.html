@@ -32,7 +32,7 @@ button{cursor:pointer}
 
 <!-- ========== EDIT HERE ========== -->
 <script>
-const PASSWORD = "iloveyou" or "4/6/2011";   // your password (capitals don't matter)
+const PASSWORDS = ["iloveyou", "4/6/2011"];   // accepted passwords (capitals don't matter)
 
 const LINES = [                // the message inside the envelope (1 to 4 lines)
   "If I had one wish tonight,",
@@ -131,7 +131,7 @@ const petals=Array.from({length:24},()=>({x:Math.random()*400,y:Math.random()*70
 const gate=document.getElementById('gate'),pw=document.getElementById('pw'),msg=document.getElementById('msg'),again=document.getElementById('again');
 let start=null,last=0;
 function unlock(){
-  if(pw.value.trim().toLowerCase()===PASSWORD.trim().toLowerCase()){
+  if(PASSWORDS.some(password=>pw.value.trim().toLowerCase()===password.toLowerCase())){
     start=performance.now()-(still?60000:0);gate.hidden=true;msg.textContent='';
     document.getElementById('sr').textContent=LINES.join(' ');
   }else{
