@@ -32,7 +32,8 @@ button{cursor:pointer}
 
 <!-- ========== EDIT HERE ========== -->
 <script>
-const PASSWORDS = ["iloveyou", "4/6/2011"];   // accepted passwords (capitals don't matter)
+const DATE_PASSWORD = "4/6/2011";
+const PASSWORDS = ["iloveyou", DATE_PASSWORD];   // accepted passwords (capitals don't matter)
 
 const LINES = [                // the message inside the envelope (1 to 4 lines)
   "If I had one wish tonight,",
@@ -132,8 +133,25 @@ const stars=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random(
 const petals=Array.from({length:24},()=>({x:Math.random()*400,y:Math.random()*700,v:12+Math.random()*22,a:Math.random()*6,r:4+Math.random()*5}));
 const gate=document.getElementById('gate'),pw=document.getElementById('pw'),msg=document.getElementById('msg'),again=document.getElementById('again');
 let start=null,last=0;
+function matchesReferenceDate(value){
+  const expectedMonth=4,expectedDay=6,expectedYear=2011;
+  const input=value.trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g,'$1');
+  const numbers=(input.match(/\d+/g)||[]).map(Number);
+  if(numbers.length===3){
+    const yearIndex=numbers.indexOf(expectedYear);
+    if(yearIndex!==-1){
+      const dateParts=numbers.filter((_,i)=>i!==yearIndex);
+      return (dateParts[0]===expectedMonth&&dateParts[1]===expectedDay)
+        ||(dateParts[0]===expectedDay&&dateParts[1]===expectedMonth);
+    }
+  }
+  const months={january:1,jan:1,february:2,feb:2,march:3,mar:3,april:4,apr:4,may:5,june:6,jun:6,july:7,jul:7,august:8,aug:8,september:9,sep:9,sept:9,october:10,oct:10,november:11,nov:11,december:12,dec:12};
+  const words=input.match(/[a-z]+/g)||[];
+  const month=words.map(word=>months[word]).find(Boolean);
+  return month===expectedMonth&&numbers.includes(expectedDay)&&numbers.includes(expectedYear);
+}
 function unlock(){
-  if(PASSWORDS.some(password=>pw.value.trim().toLowerCase()===password.toLowerCase())){
+  if(PASSWORDS.some(password=>pw.value.trim().toLowerCase()===password.toLowerCase())||matchesReferenceDate(pw.value)){
     start=performance.now()-(still?60000:0);gate.hidden=true;msg.textContent='';
     document.getElementById('sr').textContent=LINES.join(' ');
   }else{
