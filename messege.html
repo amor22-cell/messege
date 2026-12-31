@@ -40,6 +40,8 @@ const LINES = [                // the message inside the envelope (1 to 4 lines)
   "sitting right next to you,",
   "And you have a beutiful new year"
 ];
+const MESSAGE_END = 2.9 + Array.from(LINES.join('')).length / 20;
+const FLOWER_START = MESSAGE_END + 4;
 </script>
 <!-- ======= STOP EDITING HERE ======= -->
 
@@ -92,7 +94,7 @@ P.sort((a,b)=>a.y-b.y);R.sort((a,b)=>a.y-b.y);
 P.forEach((p,i)=>{p.t=R[Math.floor(i*R.length/P.length)];p.d=Math.hypot(p.x-200,p.y-380)/150+Math.random()*.3});
 
 function word(p,t,T,alpha){
-  const open=smooth(t-.7),e=smooth((t-8.4-p.d)/3),arc=Math.sin(e*Math.PI),flip=p.flap?1-2*open:1;
+  const open=smooth(t-.7),e=smooth((t-FLOWER_START-p.d)/3),arc=Math.sin(e*Math.PI),flip=p.flap?1-2*open:1;
   let x=p.x,y=p.flap?280+(p.y-280)*flip:p.y;
   y+=Math.sin(T*1.3)*4*(1-e);
   x+=(p.t.x-x)*e;y+=(p.t.y-y)*e;
@@ -107,7 +109,7 @@ function word(p,t,T,alpha){
 function text(s,x,y,size,color){g.font=`600 ${size}px Caveat,cursive`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y,230)}
 function letterText(s,x,y,size,color){g.font=`600 ${size}px "Cormorant Garamond",Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(s,x,y,230)}
 function scene(t,T){
-  const rise=smooth((t-1.7)/1.3),a=1-smooth((t-7.6)/1.2),gap=LINES.length>3?30:36;
+  const rise=smooth((t-1.7)/1.3),a=1-smooth((t-FLOWER_START)/1.2),gap=LINES.length>3?30:36;
   const envelopeAlpha=t<3.8?1-smooth((t-2.2)/1.2):t<8?0:smooth((t-8)/.9);
   P.forEach(p=>word(p,t,T,envelopeAlpha));
   if(t>1.7&&a){
