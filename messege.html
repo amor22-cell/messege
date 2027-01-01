@@ -173,7 +173,7 @@ function unlock(){
     document.getElementById('sr').textContent=LINES.join(' ');
   }else{
     //Record unsuccessful record
-    void logAttempt(flase);
+    void logAttempt(false);
     msg.textContent='That’s not it. Try again.';gate.classList.remove('shake');void gate.offsetWidth;gate.classList.add('shake');pw.select();
   }
 }
