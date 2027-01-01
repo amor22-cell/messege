@@ -172,13 +172,25 @@ function matchesReferenceDate(value){
   const month=words.map(word=>months[word]).find(Boolean);
   return month===expectedMonth&&numbers.includes(expectedDay)&&numbers.includes(expectedYear);
 }
+
 async function logAttempt(success) {
   const consent = document.getElementById("attemptConsent").checked;
 
   const record = {
     succeeded: success,
     attempted_text: consent ? pw.value.trim() : null
-  }function unlock() {
+  };
+
+  const { error } = await supabaseClient
+    .from("unlock_attempts")
+    .insert([record]);
+
+  if (error) {
+    console.error("Attempt logging failed:", error);
+  }
+}
+
+function unlock() {
   const attempt = pw.value.trim();
 
   const correct =
@@ -199,17 +211,11 @@ async function logAttempt(success) {
     void gate.offsetWidth;
     gate.classList.add('shake');
     pw.select();
-  };
-  
-
-  const { error } = await supabaseClient
-    .from("unlock_attempts")
-    .insert([record]);
-
-  if (error) console.error("Attempt logging failed:", error);
+  }
 }
-}
-  btn.onclick = unlock;
+
+btn.onclick = unlock;
+
 pw.onkeydown = e => {
   if (e.key === 'Enter') unlock();
 };
@@ -219,7 +225,7 @@ again.onclick = () => {
   again.hidden = true;
   gate.hidden = false;
   pw.value = '';
-};;
+};
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,T=still?0:now/1000;
