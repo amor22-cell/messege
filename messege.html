@@ -46,7 +46,22 @@ const FLOWER_START = MESSAGE_END + 4;
 </script>
 <!-- ======= STOP EDITING HERE ======= -->
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const supabaseClient = window.supabase.createClient(
+  "https://nzjjahxnrawwjbdrfvzz.supabase.co",
+  "sb_publishable_jetgRyIzKDcAXMy-XzQbmg_ZhAAUAfv"
+);
+
+async function logAttempt(success) {
+  const { error } = await supabaseClient
+    .from("unlock_attempts")
+    .insert([{ succeeded: success }]);
+
+  if (error) console.error("Attempt logging failed:", error);
+}
+
 const W="I love you|بحبك|أحبك|Je t’aime|Te quiero|Te amo|Ti amo|Ich liebe dich|Eu te amo|Ik hou van jou|Jag älskar dig|Jeg elsker deg|Jeg elsker dig|Rakastan sinua|Ég elska þig|Kocham cię|Miluji tě|Ľúbim ťa|Szeretlek|Te iubesc|Обичам те|Я тебя люблю|Я тебе кохаю|Волим те|Volim te|Ljubim te|Σ’ αγαπώ|Seni seviyorum|Të dua|Aš tave myliu|Es tevi mīlu|Ma armastan sind|Tá grá agam duit|Rwy’n dy garu di|Maite zaitut|T’estimo|Quérote|Inħobbok|אני אוהב אותך|دوستت دارم|میں تم سے پیار کرتا ہوں|मैं तुमसे प्यार करता हूँ|আমি তোমাকে ভালোবাসি|நான் உன்னை காதலிக்கிறேன்|నేను నిన్ను ప్రేమిస్తున్నాను|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ|હું તને પ્રેમ કરું છું|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു|म तिमीलाई माया गर्छु|මම ඔයාට ආදරෙයි|ฉันรักคุณ|ຂ້ອຍຮັກເຈົ້າ|ខ្ញុំស្រលាញ់អ្នក|ချစ်တယ်|Anh yêu em|Aku cinta kamu|Saya cintakan awak|Mahal kita|我爱你|愛してる|사랑해|Би чамд хайртай|Мен сені сүйемін|Men seni sevaman|Mən səni sevirəm|Ես սիրում եմ քեզ|მიყვარხარ|Nakupenda|እወድሃለሁ|Ngiyakuthanda|Ndiyakuthanda|Ek is lief vir jou|Mo nífẹ̀ẹ́ rẹ|Ina son ka|Waan ku jeclahay|Mwen renmen ou|Aloha wau iā ʻoe|Mi amas vin".split('|');
 const c=document.querySelector('canvas'),g=c.getContext('2d'),btn=document.getElementById('btn');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -152,9 +167,13 @@ function matchesReferenceDate(value){
 }
 function unlock(){
   if(PASSWORDS.some(password=>pw.value.trim().toLowerCase()===password.toLowerCase())||matchesReferenceDate(pw.value)){
+    //Record successful unlock
+    void logAttempt(true);
     start=performance.now()-(still?60000:0);gate.hidden=true;msg.textContent='';
     document.getElementById('sr').textContent=LINES.join(' ');
   }else{
+    //Record unsuccessful record
+    void logAttempt(flase);
     msg.textContent='That’s not it. Try again.';gate.classList.remove('shake');void gate.offsetWidth;gate.classList.add('shake');pw.select();
   }
 }
