@@ -26,12 +26,15 @@ button{cursor:pointer}
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
-<p class="sr" id="sr"></p>
-<div id="gate"><p id="msg" role="status"></p><input id="pw" type="password" placeholder="password" aria-label="Password" autocomplete="off"><button id="btn">Open the letter</button></div>
+<div id="gate">
+  <p id="msg" role="status"></p>
+  <input id="pw" type="password" placeholder="password" aria-label="Password" autocomplete="off">
   <label>
-  <input type="checkbox" id="attemptConsent">
-  I agree that my password attempts may be recorded.
+    <input type="checkbox" id="attemptConsent">
+    I agree that my password attempts may be recorded.
   </label>
+  <button id="btn">Open the letter</button>
+</div>
 <button id="again" hidden>Seal it again</button>
 
 <!-- ========== EDIT HERE ========== -->
@@ -174,21 +177,49 @@ async function logAttempt(success) {
 
   const record = {
     succeeded: success,
-    attempted_text: consent
-      ? pw.value.trim()
-      : null
+    attempted_text: consent ? pw.value.trim() : null
+  }function unlock() {
+  const attempt = pw.value.trim();
+
+  const correct =
+    PASSWORDS.some(password =>
+      attempt.toLowerCase() === password.toLowerCase()
+    ) || matchesReferenceDate(attempt);
+
+  void logAttempt(correct);
+
+  if (correct) {
+    start = performance.now() - (still ? 60000 : 0);
+    gate.hidden = true;
+    msg.textContent = '';
+    document.getElementById('sr').textContent = LINES.join(' ');
+  } else {
+    msg.textContent = 'That’s not it. Try again.';
+    gate.classList.remove('shake');
+    void gate.offsetWidth;
+    gate.classList.add('shake');
+    pw.select();
   };
+  
 
   const { error } = await supabaseClient
     .from("unlock_attempts")
     .insert([record]);
 
-  if (error) console.error("Logging failed:", error);
+  if (error) console.error("Attempt logging failed:", error);
 }
 }
-btn.onclick=unlock;
-pw.onkeydown=e=>{if(e.key==='Enter')unlock()};
-again.onclick=()=>{start=null;again.hidden=true;gate.hidden=false;pw.value=''};
+  btn.onclick = unlock;
+pw.onkeydown = e => {
+  if (e.key === 'Enter') unlock();
+};
+
+again.onclick = () => {
+  start = null;
+  again.hidden = true;
+  gate.hidden = false;
+  pw.value = '';
+};;
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,T=still?0:now/1000;
